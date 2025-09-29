@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: "Inter", sans-serif;
+  background-color: #f9fafb; /* light gray bg */
+  color: #111827; /* dark text */
+}
+
+
+
+:root {
+  color-scheme: light;
+}
+
+.main-content {
+  padding-top: 64px; /* Adjust based on your navbar height */
+}
+
+.tooltip-wrapper {
+  position: relative;
+  display: inline-block;
+  overflow: visible;
+}
+
+.tooltip {
+  visibility: hidden;
+  position: absolute;
+  top: calc(100% + 12px); /* ✅ Position below the credits button */
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  color: #6a5acd;
+  padding: 15px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  width: 240px;
+  max-width: 90vw;
+  text-align: center;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+  animation: bounce 0.6s infinite alternate;
+  z-index: 999;
+  transition: visibility 0.3s ease;
+}
+
+/* Tooltip arrow pointing up (because tooltip is below button) */
+.tooltip::before {
+  content: "";
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 10px;
+  border-style: solid;
+  border-color: transparent transparent white transparent;
+}
+
+/* Show tooltip on hover */
+.tooltip-wrapper:hover .tooltip {
+  visibility: visible;
+}
+
+/* Star decorations */
+.star {
+  position: absolute;
+  color: #ffd700;
+  animation: twinkle 1s infinite alternate;
+  pointer-events: none;
+}
+
+.star:nth-child(1) {
+  top: -10px;
+  left: 10px;
+}
+.star:nth-child(2) {
+  top: 10px;
+  right: 10px;
+}
+.star:nth-child(3) {
+  bottom: -10px;
+  left: 30px;
+}
+
+@keyframes bounce {
+  from {
+    transform: translateX(-50%) translateY(0px);
+  }
+  to {
+    transform: translateX(-50%) translateY(-10px);
+  }
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Mobile responsive fix */
+@media (max-width: 500px) {
+  .tooltip {
+    left: 0;
+    transform: none;
+  }
+}

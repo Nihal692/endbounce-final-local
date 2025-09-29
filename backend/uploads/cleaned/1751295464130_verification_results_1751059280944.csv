@@ -1,0 +1,8 @@
+Email,Status,Reason,Score,Timestamp,
+nihalahmed692@gmail.com,valid,smtp_accepted,100,28/06/2025, 02:50:44
+nihalahmed4717@gmail.com,valid,smtp_accepted,100,28/06/2025, 02:50:44
+nihal.ahmed@dutandosystems.com,valid,smtp_accepted,100,28/06/2025, 02:50:49
+nihal.ahmed@demandcurvemakreting.com,invalid,no_mx_records,,28/06/2025, 02:51:00
+nihal.ahmed@stacko.io,valid,smtp_accepted,100,28/06/2025, 02:51:00
+admin@endbounce.com,valid,smtp_accepted,90,28/06/2025, 02:51:09
+sales@endbounce.com,invalid,user_unknown,50,28/06/2025, 02:51:13
