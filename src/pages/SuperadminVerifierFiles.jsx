@@ -192,7 +192,7 @@ const SuperadminVerifierFiles = () => {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                         <a
-                          href={`http://localhost:8000/uploads/verifier_files/${file.stored_file_name}`}
+                          href={`https://bouncelessemail.com/uploads/verifier_files/${file.stored_file_name}`}
                           download
                           className="inline-flex items-center px-3 py-1.5 border border-transparent text-xs font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                         >

@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       "/api": {
-        target: "http://localhost:8000", // ← no trailing spaces
+        target: "https://bouncelessemail.com", // ← no trailing spaces
         changeOrigin: true,
         secure: false,
       },

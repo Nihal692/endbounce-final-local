@@ -333,7 +333,7 @@ router.post("/request", upload.single("file"), async (req, res) => {
         : [],
     });
 
-    await transporter.sendMail(mailOptions);
+    // await transporter.sendMail(mailOptions);
 
     res.json({
       success: true,

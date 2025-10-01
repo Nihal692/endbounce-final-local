@@ -459,7 +459,7 @@ router.get("/job/:requestId/results", async (req, res) => {
     status === "all" ? [requestId, off, lim] : [requestId, status, off, lim];
 
   const [rows] = await db.query(
-    `SELECT email, status, reason, score, verified_at
+    `SELECT email, status
        FROM email_verifications
       WHERE request_id=? AND smtp_checked = 1${byStatus}
       ORDER BY id ASC
@@ -496,16 +496,17 @@ router.get("/job/:requestId/export.csv", async (req, res) => {
   );
 
   const [rows] = await db.query(
-    `SELECT email, status, COALESCE(reason,'') AS reason, COALESCE(score,'') AS score
+    `SELECT email, status
    FROM email_verifications
    WHERE request_id=? AND smtp_checked=1
    ORDER BY id ASC`,
     [requestId]
   );
 
-  res.write("email,status,reason,score\n");
-  for (const r of rows)
-    res.write(`${r.email},${r.status},${r.reason},${r.score}\n`);
+  res.write("email,status\n");
+  for (const r of rows) {
+    res.write(`${r.email},${r.status}\n`);
+  }
   res.end();
 });
 
@@ -632,7 +633,7 @@ router.get("/result/:email", async (req, res) => {
   // bounded polling: wait up to 8s (16×500ms)
   for (let i = 0; i < 16; i++) {
     const [rows] = await db.query(
-      `SELECT email, status, reason, score, verified_at, request_id
+      `SELECT email, status, verified_at, request_id
          FROM email_verifications
         WHERE email=? AND smtp_checked=1
         ORDER BY id DESC

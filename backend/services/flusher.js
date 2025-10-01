@@ -64,28 +64,46 @@ async function processResultBatch(batch) {
       );
 
       // release credits
+      // release credits
       const [[hold]] = await conn.query(
-        `SELECT admin_id,user_id FROM credit_holds WHERE request_id=? FOR UPDATE`,
+        `SELECT admin_id,user_id,feature FROM credit_holds WHERE request_id=? FOR UPDATE`,
         [request_id]
       );
+
       if (hold) {
-        await conn.query(
-          `INSERT INTO credit_usage_logs (admin_id,used_by,feature,credits_used,used_at,request_id)
-           VALUES (?,?, 'verifier', ?, NOW(), ?)`,
-          [hold.admin_id, hold.user_id, safeResults.length, request_id]
-        );
-        await conn.query(
-          `UPDATE credit_holds
-              SET units_released = units_released + ?
-            WHERE request_id=?`,
-          [safeResults.length, request_id]
-        );
-        await conn.query(
-          `UPDATE credits
-              SET used_credits = used_credits + ?
-            WHERE user_id=?`,
-          [safeResults.length, hold.admin_id]
-        );
+        const feat = (hold.feature || "").toLowerCase();
+
+        if (feat === "finder") {
+          // ⚡ Finder: skip per-email deduction (flat 5 already handled in finder.js)
+          console.log(
+            `⚡ Skipping per-email deduction for Finder request ${request_id}`
+          );
+          await conn.query(
+            `UPDATE credit_holds
+         SET units_released = units_released + ?
+       WHERE request_id=?`,
+            [safeResults.length, request_id]
+          );
+        } else {
+          // Normal verifier → per-email deduction
+          await conn.query(
+            `INSERT INTO credit_usage_logs (admin_id,used_by,feature,credits_used,used_at,request_id)
+       VALUES (?,?, 'verifier', ?, NOW(), ?)`,
+            [hold.admin_id, hold.user_id, safeResults.length, request_id]
+          );
+          await conn.query(
+            `UPDATE credit_holds
+          SET units_released = units_released + ?
+        WHERE request_id=?`,
+            [safeResults.length, request_id]
+          );
+          await conn.query(
+            `UPDATE credits
+          SET used_credits = used_credits + ?
+        WHERE user_id=?`,
+            [safeResults.length, hold.admin_id]
+          );
+        }
       }
 
       // finalize file if no chunks pending

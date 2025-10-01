@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 const AuthContext = createContext();
 const API_BASE =
   import.meta.env.VITE_API_BASE ||
-  (import.meta.env.DEV ? "http://localhost:8000/api" : "/api");
+  (import.meta.env.DEV ? "https://bouncelessemail.com/api" : "/api");
 
 function normalizeUser(u = {}) {
   return {

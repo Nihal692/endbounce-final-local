@@ -20,6 +20,8 @@ import twoFARoutes from "./routes/2fa.js";
 import ticketsRoutes from "./routes/tickets.js";
 import superadminTicketsRoutes from "./routes/superadminTickets.js";
 import { initOtpQueue } from "./queue/otpPublisher.js";
+import requireAuth from "./middleware/requireAuth.js";
+import { requireRole } from "./middleware/authMiddleware.js";
 
 const app = express();
 const BODY_LIMIT = process.env.BODY_LIMIT_MB
@@ -95,21 +97,36 @@ app.use(
   },
   authRoutes
 );
-app.use("/api/credits", creditsRoutes);
-app.use("/api/cleaner", cleanerRoutes);
-app.use("/api/admin", adminRoutes);
-app.use("/api/settings", settingsRoutes);
-app.use("/api/payments", paymentsRoutes);
-app.use("/api/helpdesk", helpdeskRoutes);
-app.use("/api/integrations", apiRoutes);
-app.use("/api/superadmin", superadminRoutes);
-app.use("/api/verifier", verifierRoutes);
-app.use("/api/finder", finderRoutes);
-app.use("/api/stats", statsRoutes);
-app.use("/api/2fa", twoFARoutes);
+app.use("/api/credits", requireAuth, creditsRoutes);
+app.use("/api/cleaner", requireAuth, cleanerRoutes);
+app.use("/api/admin", requireAuth, requireRole("admin"), adminRoutes);
+app.use("/api/settings", requireAuth, settingsRoutes);
+app.use("/api/payments", requireAuth, paymentsRoutes);
+app.use("/api/helpdesk", requireAuth, helpdeskRoutes);
+app.use("/api/integrations", requireAuth, apiRoutes);
+app.use(
+  "/api/superadmin",
+  requireAuth,
+  requireRole("superadmin"),
+  superadminRoutes
+);
+app.use("/api/verifier", requireAuth, verifierRoutes);
+app.use("/api/finder", requireAuth, finderRoutes);
+app.use("/api/stats", requireAuth, statsRoutes);
+app.use("/api/2fa", requireAuth, twoFARoutes);
 // app.use('/api', gmailRoutes);
-app.use("/api/tickets", ticketsRoutes);
-app.use("/api/superadmin", superadminTicketsRoutes);
+app.use(
+  "/api/superadmin",
+  requireAuth,
+  requireRole("superadmin"),
+  superadminRoutes
+);
+app.use(
+  "/api/superadmin",
+  requireAuth,
+  requireRole("superadmin"),
+  superadminTicketsRoutes
+);
 
 // Payload-too-large handler (not a catch-all 404)
 app.use((err, _req, res, next) => {

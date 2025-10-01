@@ -399,18 +399,12 @@ export default function EmailVerifier() {
         setCurrentResult({
           email,
           status: String(picked.status || "risky").toLowerCase(),
-          reason: picked.reason || "none",
-          score: Number(picked.score ?? 0) || 0,
           timestamp: picked.verified_at || new Date().toISOString(),
         });
       } else {
         setCurrentResult({
           email,
           status: done ? "risky" : "pending",
-          reason: done
-            ? "Result not found in batch output"
-            : "Still processing",
-          score: 0,
           timestamp: new Date().toLocaleString(),
         });
       }
@@ -690,12 +684,12 @@ export default function EmailVerifier() {
               </div>
             </div>
 
-            <div className="mb-4">
+            {/* <div className="mb-4">
               <p className="text-sm text-gray-500 mb-1">Details</p>
               <p className="text-gray-700">{currentResult.reason}</p>
-            </div>
+            </div> */}
 
-            <div className="mb-4">
+            {/* <div className="mb-4">
               <p className="text-sm text-gray-500 mb-1">Score</p>
               <div className="w-full bg-gray-200 rounded-full h-2.5">
                 <div
@@ -712,7 +706,7 @@ export default function EmailVerifier() {
               <p className="text-xs text-gray-500 mt-1">
                 {currentResult.score}/100
               </p>
-            </div>
+            </div> */}
 
             <div className="mt-6 pt-4 border-t border-gray-200 flex justify-end">
               <button
@@ -1698,6 +1692,7 @@ export default function EmailVerifier() {
                                   invalid: item.invalid,
                                   risky: item.risky,
                                 });
+                                setRequestId(item.request_id);
                                 setShowDetails(true);
                               }}
                             >

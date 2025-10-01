@@ -5,7 +5,7 @@ import crypto from "crypto";
 
 const router = express.Router();
 const INTERNAL_API_BASE =
-  process.env.INTERNAL_API_BASE || "http://localhost:8000/api";
+  process.env.INTERNAL_API_BASE || "https://bouncelessemail.com/api";
 
 /* ---------------------------------------------
  *  Helpers

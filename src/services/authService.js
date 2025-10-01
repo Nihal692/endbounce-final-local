@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:8000/api",
+  baseURL: "https://bouncelessemail.com/api",
   withCredentials: true, // important for session cookies
 });
 
@@ -58,13 +58,16 @@ export const signupUser = async (data) => {
 };
 
 export const getCredits = async (userId) => {
-  const response = await fetch(`http://localhost:8000/api/credits/${userId}`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
-    },
-  });
+  const response = await fetch(
+    `https://bouncelessemail.com/api/credits/${userId}`,
+    {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+      },
+    }
+  );
 
   if (!response.ok) throw new Error("Failed to fetch credits");
   return response.json();

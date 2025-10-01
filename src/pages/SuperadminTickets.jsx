@@ -37,7 +37,7 @@ const SuperadminTickets = () => {
     setIsLoading(true);
     try {
       const res = await axios.get(
-        "http://localhost:8000/api/superadmin/tickets",
+        "https://bouncelessemail.com/api/superadmin/tickets",
         { withCredentials: true }
       );
       setTickets(res.data);
@@ -63,7 +63,7 @@ const SuperadminTickets = () => {
   const openTicket = async (ticketId) => {
     try {
       const res = await axios.get(
-        `http://localhost:8000/api/superadmin/tickets/${ticketId}/messages`,
+        `https://bouncelessemail.com/api/superadmin/tickets/${ticketId}/messages`,
         { withCredentials: true }
       );
       setSelectedTicket(ticketId);
@@ -82,7 +82,7 @@ const SuperadminTickets = () => {
 
     try {
       await axios.post(
-        `http://localhost:8000/api/superadmin/tickets/${selectedTicket}/reply`,
+        `https://bouncelessemail.com/api/superadmin/tickets/${selectedTicket}/reply`,
         formData,
         {
           withCredentials: true,
@@ -104,7 +104,7 @@ const SuperadminTickets = () => {
     setStatusUpdating(true);
     try {
       await axios.patch(
-        `http://localhost:8000/api/superadmin/tickets/${selectedTicket}/status`,
+        `https://bouncelessemail.com/api/superadmin/tickets/${selectedTicket}/status`,
         { status: newStatus },
         {
           withCredentials: true,
@@ -421,7 +421,7 @@ const SuperadminTickets = () => {
                     </p>
                     {msg.attachment && (
                       <a
-                        href={`http://localhost:8000${msg.attachment.url}`}
+                        href={`https://bouncelessemail.com${msg.attachment.url}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 mt-3 px-3 py-1 bg-white rounded-lg border text-sm text-indigo-600 hover:bg-indigo-50 transition-colors"

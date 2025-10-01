@@ -742,7 +742,7 @@ export const googleLogin = async (req, res) => {
         <!-- Action Button -->
         <div style="text-align: center; margin: 25px 0">
           <a
-            href="http://localhost:8000/reset-password"
+            href="https://bouncelessemail.com/reset-password"
             style="
               display: inline-block;
               padding: 12px 25px;

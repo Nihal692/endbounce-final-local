@@ -111,49 +111,125 @@ router.post("/find", async (req, res) => {
 
     let foundEmail = null;
     let riskyCandidate = null;
+    let confidence = null;
 
-    // Backoff plan (~45–60s worst case, returns early if found)
-    const waits = [500, 1000, 2000, 4000, 6000];
+    // 🔽 Queue all 32 permutations at once in finder mode
+    const resp = await fetch(
+      `${INTERNAL_API_BASE}/verifier/bulk-email-verifier`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Feature": "finder",
+        },
+        body: JSON.stringify({
+          emails: permutations,
+          user_id: userId,
+          mode: "finder", // so verifier deducts 5 credits flat
+          file_name: "Finder", // shows up in verifier_files
+        }),
+      }
+    );
 
-    for (const email of permutations) {
-      if (foundEmail || riskyCandidate) break;
+    if (!resp.ok) {
+      const text = await resp.text().catch(() => "");
+      throw new Error(
+        `Bulk queue failed: ${resp.status} ${text?.slice(0, 200)}`
+      );
+    }
 
-      // Instant peek before queue
-      const pre = await peekEmail(email);
-      if (pre?.status === "valid") {
-        foundEmail = email;
+    const { request_id } = await resp.json();
+
+    while (true) {
+      // 🔍 Check if any valid email is ready
+      const [validRows] = await db.query(
+        `SELECT email FROM email_verifications
+       WHERE request_id=? AND smtp_checked=1 AND status='valid'
+       ORDER BY id ASC LIMIT 1`,
+        [request_id]
+      );
+      if (validRows.length) {
+        foundEmail = validRows[0].email;
+        confidence = "valid";
         break;
       }
-      if (
-        pre?.status === "risky" &&
-        pre?.reason === "catch_all_domain" &&
-        !riskyCandidate
-      ) {
-        riskyCandidate = email;
-        break; // 👈 stop risky candidate
+
+      // 🔍 If no valid, check risky (catch-all)
+      const [riskyRows] = await db.query(
+        `SELECT email FROM email_verifications
+       WHERE request_id=? AND smtp_checked=1 AND status='risky'
+       ORDER BY id ASC LIMIT 1`,
+        [request_id]
+      );
+      if (riskyRows.length) {
+        riskyCandidate = riskyRows[0].email;
+        confidence = "risky";
+        break;
       }
 
-      // Queue one verification in finder mode
-      await queueVerificationJob(email, userId);
+      // 🟡 Check if all chunks for this request are finished
+      const [[rem]] = await db.query(
+        `SELECT COUNT(*) AS pending
+       FROM verification_chunks
+      WHERE request_id=? AND status IN ('queued','running')`,
+        [request_id]
+      );
 
-      // Poll using fast peek with backoff
-      for (let i = 0; i < waits.length; i++) {
-        const result = await peekEmail(email);
-        if (result?.status === "valid") {
-          foundEmail = email;
+      if (rem.pending === 0) {
+        // ✅ One final check after all chunks completed
+        const [finalValid] = await db.query(
+          `SELECT email FROM email_verifications
+     WHERE request_id=? AND smtp_checked=1 AND status='valid'
+     ORDER BY id ASC LIMIT 1`,
+          [request_id]
+        );
+        if (finalValid.length) {
+          foundEmail = finalValid[0].email;
+          confidence = "valid";
           break;
         }
-        if (
-          result?.status === "risky" &&
-          result?.reason === "catch_all_domain" &&
-          !riskyCandidate
-        ) {
-          riskyCandidate = email;
+
+        const [finalRisky] = await db.query(
+          `SELECT email FROM email_verifications
+     WHERE request_id=? AND smtp_checked=1 AND status='risky'
+     ORDER BY id ASC LIMIT 1`,
+          [request_id]
+        );
+        if (finalRisky.length) {
+          riskyCandidate = finalRisky[0].email;
+          confidence = "risky";
+          break;
         }
-        await new Promise((r) => setTimeout(r, waits[i]));
+
+        // 🟡 Extra safeguard: wait 1s and re-check once more
+        await new Promise((r) => setTimeout(r, 1000));
+
+        const [extraValid] = await db.query(
+          `SELECT email FROM email_verifications
+     WHERE request_id=? AND smtp_checked=1 AND status='valid'
+     ORDER BY id ASC LIMIT 1`,
+          [request_id]
+        );
+        if (extraValid.length) {
+          foundEmail = extraValid[0].email;
+          confidence = "valid";
+        } else {
+          const [extraRisky] = await db.query(
+            `SELECT email FROM email_verifications
+       WHERE request_id=? AND smtp_checked=1 AND status='risky'
+       ORDER BY id ASC LIMIT 1`,
+            [request_id]
+          );
+          if (extraRisky.length) {
+            riskyCandidate = extraRisky[0].email;
+            confidence = "risky";
+          }
+        }
+        break; // ✅ exit loop only after final + extra re-check
       }
-      // ✅ if something was found, break out of outer loop as well
-      if (foundEmail || riskyCandidate) break;
+
+      // Wait 500ms before polling again
+      await new Promise((r) => setTimeout(r, 500));
     }
 
     // 🔒 Charge a flat 5 credits (Finder only)

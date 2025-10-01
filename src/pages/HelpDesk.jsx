@@ -92,12 +92,16 @@ const HelpDesk = () => {
     if (form.file) formData.append("file", form.file);
 
     try {
-      await axios.post("http://localhost:8000/api/helpdesk/request", formData, {
-        withCredentials: true,
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
+      await axios.post(
+        "https://bouncelessemail.com/api/helpdesk/request",
+        formData,
+        {
+          withCredentials: true,
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
 
       // Animate form submission
       anime({
